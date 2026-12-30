@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Flanelle — Hommage</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0f0f12;
+    color: #e8e4df;
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height: 1.6;
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 20px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.8rem;
+    font-weight: normal;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+    color: #f0ebe3;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    opacity: 0.7;
+    margin-bottom: 50px;
+    font-style: italic;
+}
+
+.photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 50px;
+    max-width: 900px;
+}
+
+.photos img {
+    max-width: 380px;
+    width: 100%;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+p {
+    max-width: 520px;
+    font-size: 1.15rem;
+    opacity: 0.85;
+    margin-bottom: 12px;
+}
+
+.years {
+    margin-top: 40px;
+    font-size: 0.95rem;
+    opacity: 0.5;
+    letter-spacing: 2px;
+}
+
+/* Couche de neige */
+#snow-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+}
+
+#snow-container canvas {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<h1>FLANELLE</h1>
+
+<div class="subtitle">
+    petite boule de nuage
+</div>
+
+<div class="photos">
+    <img src="flanelle1.jpg" alt="Flanelle">
+    <img src="flanelle2.jpg" alt="Flanelle">
+</div>
+
+<p>Elle n’est restée qu’un an.</p>
+
+<p>
+    Mais elle a laissé une empreinte douce,<br>
+    tout en poils et en confiance.
+</p>
+
+<p>
+    Morte dans mes bras une nuit,<br>
+    à cause d’un simple rhume.
+</p>
+
+<div class="years">∞</div>
+
+<!-- ❄️ NEIGE 3D -->
+<div id="snow-container"></div>
+
+<script type="module">
+
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+// =====================================
+// ❄️ CONFIGURATION
+// =====================================
+
+const SNOW_COUNT = 450;
+const SNOW_SPEED = 0.35;
+
+// =====================================
+// 🎬 SCÈNE THREE.JS
+// =====================================
+
+const container = document.getElementById('snow-container');
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+
+camera.position.z = 35;
+
+const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true
+});
+
+renderer.setClearColor(0x000000, 0);
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
+
+container.appendChild(renderer.domElement);
+
+// =====================================
+// ❄️ TEXTURE DES FLOCONS
+// =====================================
+
+const canvas = document.createElement('canvas');
+
+canvas.width = 64;
+canvas.height = 64;
+
+const ctx = canvas.getContext('2d');
+
+const gradient = ctx.createRadialGradient(
+    32, 32, 0,
+    32, 32, 32
+);
+
+gradient.addColorStop(0, 'rgba(255,255,255,1)');
+gradient.addColorStop(0.3, 'rgba(255,255,255,0.8)');
+gradient.addColorStop(1, 'rgba(255,255,255,0)');
+
+ctx.fillStyle = gradient;
+ctx.fillRect(0, 0, 64, 64);
+
+const texture = new THREE.CanvasTexture(canvas);
+
+// =====================================
+// 🌨️ CRÉATION DES FLOCONS
+// =====================================
+
+const positions = new Float32Array(SNOW_COUNT * 3);
+const speeds = new Float32Array(SNOW_COUNT);
+
+for (let i = 0; i < SNOW_COUNT; i++) {
+
+    positions[i * 3] =
+        (Math.random() - 0.5) * 65;
+
+    positions[i * 3 + 1] =
+        (Math.random() - 0.5) * 45;
+
+    positions[i * 3 + 2] =
+        (Math.random() - 0.5) * 25;
+
+    speeds[i] =
+        0.2 + Math.random() * 0.8;
+}
+
+// Géométrie
+const geometry = new THREE.BufferGeometry();
+
+geometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(positions, 3)
+);
+
+// Matériau
+const material = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.30,
+    map: texture,
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+    sizeAttenuation: true
+});
+
+// Système de particules
+const snow = new THREE.Points(
+    geometry,
+    material
+);
+
+scene.add(snow);
+
+// =====================================
+// 💨 ANIMATION DE LA NEIGE
+// =====================================
+
+let lastTime = 0;
+
+function animate(time) {
+
+    requestAnimationFrame(animate);
+
+    if (document.hidden) {
+        lastTime = time;
+        return;
+    }
+
+    const delta = Math.min(
+        (time - (lastTime || time)) / 16.67,
+        3
+    );
+
+    lastTime = time;
+
+    const pos = geometry.attributes.position.array;
+
+    for (let i = 0; i < SNOW_COUNT; i++) {
+
+        const index = i * 3;
+
+        // Chute lente
+        pos[index + 1] -=
+            speeds[i] * SNOW_SPEED * delta;
+
+        // Petit vent horizontal
+        pos[index] +=
+            Math.sin(time * 0.0004 + i) *
+            0.006 * delta;
+
+        // Le flocon revient en haut
+        if (pos[index + 1] < -23) {
+
+            pos[index + 1] = 23;
+
+            pos[index] =
+                (Math.random() - 0.5) * 65;
+        }
+    }
+
+    geometry.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+}
+
+// =====================================
+// 📱 ADAPTATION ÉCRAN
+// =====================================
+
+window.addEventListener('resize', () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+});
+
+// =====================================
+// 🚀 DÉMARRAGE
+// =====================================
+
+if (!window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+).matches) {
+    requestAnimationFrame(animate);
+}
+
+</script>
+
+</body>
+</html>
