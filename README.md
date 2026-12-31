@@ -15,11 +15,14 @@ Ce projet est une interprétation autonome inspirée de **Bit Fusion** de YannOS
 - **TiteFlaflaQuantiqueOS** : nom et identité humoristique du module visuel. 🐷
 - **Microsoft Copilot** : assistance à la rédaction et à l'implémentation du code PHP, de l'interface HTML/CSS/JavaScript, de la visualisation et de cette documentation, à partir des demandes de Yann.
 
-Site du projet : [www.chezyann.net](https://www.chezyann.net)
+Site du projet : [www.505-404.xyz](https://www.505-404.xyz)
 
 ## Contenu
 
-- `yannos_bitfusion_v6_animated_MIT.php` : application autonome (PHP 8, HTML, CSS, JavaScript), licence MIT incluse en en-tête.
+- `Télécharger-YannOS-Bit-Fusion-v6.0.php` : application autonome (PHP 8, HTML, CSS, JavaScript), licence MIT incluse en en-tête.
+- `Télécharger-YannOS-Bit-Fusion-v6.0.txt` : code source lisible sans execution
+- `_Archive_Winrar_ZIP.sfx.part1.exe` tout ce que le dossier www contient avec comme mot de pass: 0000
+- `index.php` et `ajax.php` sont actuelement utiliser et `index.old.html` pour l'Hommage à TiteFlafla::Flanelle <3
 - `README.md` : ce document.
 
 ## Installation
