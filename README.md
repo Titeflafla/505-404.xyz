@@ -78,3 +78,6 @@ La boule affiche un **cercle de phase en 2D**. Pour chaque octet `b`, le point e
 ---
 
 *YannOS ::php-v6-0:: | TiteFlaflaQuantiqueOS : le mot danse, le bit chante, et le kernel fait couic !* 🐷🚀
+
+Le dépôt est publié sous CC0 1.0, sauf les fichiers portant une licence spécifique, notamment 505-404.php, distribué sous licence MIT.
+Deux licences, un YannOS et une TiteFlafla quantique ! 🤣🐈❤️
